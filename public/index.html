@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ask your database</title><link rel="stylesheet" href="/page.css"></head>
+<body><main>
+  <h1>Ask your database</h1>
+  <p class="note">Ask in plain words, see the query and the result.</p>
+  <form><input type="text" name="q" required placeholder="Which page got slower this week?" aria-label="Question"><button>Ask</button></form>
+  <p id="answer" aria-live="polite"></p>
+  <pre id="sql" hidden></pre>
+  <table id="table"></table>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id)
+  const row = (cells, tag) => {
+    const tr = document.createElement("tr")
+    tr.append(...cells.map((cell) => Object.assign(document.createElement(tag), { textContent: cell === null ? "NULL" : String(cell) })))
+    return tr
+  }
+  document.querySelector("form").addEventListener("submit", async (event) => {
+    event.preventDefault()
+    $("answer").textContent = "Writing the query..."
+    $("sql").hidden = true
+    $("table").replaceChildren()
+    const response = await fetch("/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question: event.target.q.value }) })
+    const data = await response.json()
+    $("answer").textContent = data.answer ?? data.error
+    $("sql").textContent = data.sql ?? ""
+    $("sql").hidden = !data.sql
+    if (data.columns?.length) $("table").append(row(data.columns, "th"), ...data.rows.map((r) => row(r, "td")))
+  })
+</script>
+</body></html>
