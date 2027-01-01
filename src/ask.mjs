@@ -1,13 +1,15 @@
 import { chat, chatJson } from "./anyrouter.mjs"
 import { checkQuery } from "./guard.mjs"
 
+const daysAgo = (n) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
+
 /** Question in plain words -> { answer, sql, columns, rows }. The query and result are always returned. */
 export async function ask(db, question, options = {}) {
   const schema = await db.schema()
   const messages = [
     {
       role: "system",
-      content: `You write one read-only ${db.dialect} query that answers the question. Today is ${new Date().toISOString().slice(0, 10)}. Only SELECT or WITH. Use only this schema:\n${schema}\nReply with JSON: {"sql": string}. If the schema cannot answer it, reply {"sql": null, "reason": string}.`,
+      content: `You write one read-only ${db.dialect} query that answers the question. Today is ${daysAgo(0)}. Only SELECT or WITH. "The last 7 days" or "this week" is ${daysAgo(6)} to ${daysAgo(0)} inclusive; "last week" is ${daysAgo(13)} to ${daysAgo(7)}. To compare two periods, use AVG or SUM over CASE WHEN for each period, grouped by the thing compared. Use only this schema:\n${schema}\nReply with JSON: {"sql": string}. If the schema cannot answer it, reply {"sql": null, "reason": string}.`,
     },
     { role: "user", content: question },
   ]
