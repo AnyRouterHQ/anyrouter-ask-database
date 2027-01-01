@@ -2,7 +2,7 @@
 
 > Ask in plain words, see the query and the result.
 
-Type a question. The app has [AnyRouter](https://anyrouter.dev) write one
+Type a question. The app has [AnyRouter](https://anyrouter.dev/?utm_source=github&utm_medium=readme&utm_campaign=anyrouter-ask-database) write one
 read-only SQL query, runs it on PostgreSQL or SQLite, and shows the answer, the
 query it used and the rows.
 
